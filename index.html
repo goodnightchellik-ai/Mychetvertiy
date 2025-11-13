@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Survival Master ULTIMATE</title>
+    <style>
+        /* ОСНОВНЫЕ СТИЛИ И АНИМАЦИИ */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0c0c0c 0%, #1a1a2e 50%, #16213e 100%);
+            color: #ffffff;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .game-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* HEADER С НОВОЙ СТАТИСТИКОЙ */
+        .game-header {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(15px);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .player-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .stat-card {
+            background: rgba(15, 52, 96, 0.6);
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* РАСШИРЕННАЯ НАВИГАЦИЯ */
+        .game-nav {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .nav-btn {
+            background: linear-gradient(45deg, #0f3460, #533483);
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 12px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .nav-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.4);
+        }
+
+        .nav-btn.active {
+            background: linear-gradient(45deg, #ff6b6b, #ffa726);
+        }
+
+        /* СЕКЦИИ ИГРЫ С АНИМАЦИЯМИ */
+        .game-section {
+            display: none;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .game-section.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* СЕТКИ ДЛЯ РАЗЛИЧНЫХ МАКЕТОВ */
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
+        .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; }
+
+        /* УЛУЧШЕННЫЕ КАРТОЧКИ */
+        .card {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.12);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        /* DEBUG ОКНО */
+        #debug-window {
+            position: fixed;
+            top: 10px;
+            left: 10px;
+            background: rgba(0, 0, 0, 0.8);
+            color: #00ff00;
+            padding: 10px 15px;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            z-index: 10000;
+            border: 1px solid #00ff00;
+            backdrop-filter: blur(5px);
+            min-width: 200px;
+        }
+
+        /* ПРОГРЕСС БАРЫ */
+        .progress-bar {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            height: 10px;
+            margin: 10px 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #ff6b6b, #ffa726);
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.3s ease;
+        }
+
+        /* АДАПТИВНОСТЬ */
+        @media (max-width: 768px) {
+            .game-nav { grid-template-columns: repeat(3, 1fr); }
+            .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+            .player-stats { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <!-- ОБНОВЛЕННЫЙ ЗАГОЛОВОК С ДЕТАЛЬНОЙ СТАТИСТИКОЙ -->
+        <header class="game-header">
+            <h1>🐉 SURVIVAL MASTER ULTIMATE</h1>
+            <div class="player-stats">
+                <div class="stat-card">
+                    <h3>⚡ Энергия</h3>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="energy-bar" style="width: 85%"></div>
+                    </div>
+                    <span id="energy">85/100</span>
+                    <div id="energy-regen" style="font-size: 0.8em; margin-top: 5px;">+1/30сек</div>
+                </div>
+                <div class="stat-card">
+                    <h3>🏆 Уровень</h3>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="exp-bar" style="width: 45%"></div>
+                    </div>
+                    <span id="level">15 (45%)</span>
+                </div>
+                <div class="stat-card">
+                    <h3>💰 Ресурсы</h3>
+                    <div>🪨 <span id="stone-count">1250</span> <span id="stone-rate" style="font-size: 0.8em;">(+2/сек)</span></div>
+                    <div>🪵 <span id="wood-count">890</span> <span id="wood-rate" style="font-size: 0.8em;">(+1/сек)</span></div>
+                    <div>💎 <span id="gem-count">45</span> <span id="gem-rate" style="font-size: 0.8em;">(+0.1/сек)</span></div>
+                </div>
+                <div class="stat-card">
+                    <h3>🏰 База</h3>
+                    <div>Уровень: <span id="base-level">3</span></div>
+                    <div>Слотов: <span id="base-slots">5/8</span></div>
+                    <div id="bonus-status" style="font-size: 0.8em; margin-top: 5px;">🎁 Бонусы активны</div>
+                </div>
+            </div>
+        </header>
+
+        <!-- РАСШИРЕННАЯ НАВИГАЦИЯ -->
+        <nav class="game-nav">
+            <button class="nav-btn active" onclick="showSection('profile')">👤 Профиль</button>
+            <button class="nav-btn" onclick="showSection('equipment')">🎒 Снаряжение</button>
+            <button class="nav-btn" onclick="showSection('base')">🏰 База</button>
+            <button class="nav-btn" onclick="showSection('crafting')">🛠️ Крафт</button>
+            <button class="nav-btn" onclick="showSection('pets')">🐉 Питомцы</button>
+        </nav>
+
+        <!-- СЕКЦИЯ ПРОФИЛЯ -->
+        <section id="profile" class="game-section active">
+            <h2>👤 Персонаж</h2>
+            <div class="grid-2">
+                <div class="card">
+                    <h3>📊 Характеристики</h3>
+                    <div>💪 Сила: <span id="str">12</span></div>
+                    <div>🎯 Ловкость: <span id="agi">8</span></div>
+                    <div>🧠 Интеллект: <span id="int">15</span></div>
+                    <div>❤️ Здоровье: <span id="hp">150/150</span></div>
+                    <div>⚡ Скорость добычи: <span id="mining-speed">+15%</span></div>
+                </div>
+                <div class="card">
+                    <h3>⚔️ Текущее снаряжение</h3>
+                    <div class="equipment-preview">
+                        <div>⚔️ Оружие: <span id="preview-weapon">Стальной меч</span></div>
+                        <div>🛡️ Броня: <span id="preview-armor">Доспех дракона</span></div>
+                        <div>💎 Бонусы: <span id="preview-bonuses">+25% к добыче</span></div>
+                    </div>
+                    <button class="nav-btn" onclick="showSection('equipment')" style="margin-top: 10px;">🎒 Управление снаряжением</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- СЕКЦИЯ СНАРЯЖЕНИЯ -->
+        <section id="equipment" class="game-section">
+            <h2>🎒 Система снаряжения</h2>
+            
+            <div class="grid-2">
+                <!-- ОСНОВНЫЕ СЛОТЫ -->
+                <div class="card">
+                    <h3>⚔️ Основное снаряжение</h3>
+                    <div class="equipment-grid">
+                        <div class="equipment-slot" data-slot="weapon" onclick="equipItem('weapon')">
+                            <h4>⚔️ Оружие</h4>
+                            <div id="slot-weapon" class="item">
+                                🗡️ Стальной меч
+                                <div class="item-stats">+15% урон</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ИНВЕНТАРЬ -->
+                <div class="card">
+                    <h3>🎒 Инвентарь</h3>
+                    <div class="grid-3">
+                        <div class="item" onclick="selectInventoryItem(0)">
+                            🪓 Топор дровосека
+                            <div class="item-stats">+5% дерево</div>
+                        </div>
+                        <div class="item" onclick="selectInventoryItem(1)">
+                            ⛏️ Кирка шахтера
+                            <div class="item-stats">+8% камень</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- БАЗОВЫЕ СЕКЦИИ (ЗАГЛУШКИ) -->
+        <section id="base" class="game-section">
+            <h2>🏰 База</h2>
+            <div class="card">
+                <p>Раздел в разработке...</p>
+            </div>
+        </section>
+
+        <section id="crafting" class="game-section">
+            <h2>🛠️ Крафт</h2>
+            <div class="card">
+                <p>Раздел в разработке...</p>
+            </div>
+        </section>
+
+        <section id="pets" class="game-section">
+            <h2>🐉 Питомцы</h2>
+            <div class="card">
+                <p>Раздел в разработке...</p>
+            </div>
+        </section>
+
+        <!-- DEBUG ОКНО -->
+        <div id="debug-window">
+            <div style="margin-bottom: 5px;">🕒 <span id="game-time">00:00:00</span></div>
+            <div style="margin-bottom: 5px;">🎮 FPS: <span id="fps-counter">0</span></div>
+            <div style="margin-bottom: 5px;">⏱️ Обновление: <span id="update-time">0</span>мс</div>
+            <div style="font-size: 12px; opacity: 0.7;">Survival Master ULTIMATE</div>
+        </div>
+    </div>
+
+    <script>
+        // ОСНОВНЫЕ ДАННЫЕ ИГРЫ
+        const gameData = {
+            player: {
+                level: 15,
+                experience: 450,
+                maxExperience: 1000,
+                energy: 85,
+                maxEnergy: 100,
+                lastEnergyUpdate: Date.now(),
+                stats: {
+                    strength: 12,
+                    agility: 8,
+                    intelligence: 15,
+                    health: 150
+                },
+                resources: {
+                    stone: 1250,
+                    wood: 890,
+                    gems: 45
+                },
+                rates: {
+                    stone: 2,
+                    wood: 1,
+                    gems: 0.1
+                },
+                equipment: {
+                    weapon: { 
+                        name: "🗡️ Стальной меч", 
+                        stats: { damage: 15 }
+                    },
+                    armor: { 
+                        name: "🐉 Доспех дракона", 
+                        stats: { defense: 25 }
+                    }
+                },
+                inventory: [
+                    { name: "🪓 Топор дровосека", stats: { wood: 5 } },
+                    { name: "⛏️ Кирка шахтера", stats: { stone: 8 } }
+                ]
+            },
+            lastResourceUpdate: Date.now()
+        };
+
+        // СИСТЕМА FPS И ВРЕМЕНИ
+        let frameCount = 0;
+        let lastFpsUpdate = Date.now();
+        let fps = 0;
+
+        function updateDebugInfo() {
+            frameCount++;
+            const now = Date.now();
+            
+            // Обновляем FPS каждую секунду
+            if (now - lastFpsUpdate >= 1000) {
+                fps = frameCount;
+                frameCount = 0;
+                lastFpsUpdate = now;
+                
+                document.getElementById('fps-counter').textContent = fps;
+                document.getElementById('fps-counter').style.color = 
+                    fps >= 50 ? '#00ff00' : fps >= 30 ? '#ffff00' : '#ff0000';
+            }
+            
+            // Обновляем время
+            const currentTime = new Date();
+            const timeString = currentTime.toLocaleTimeString();
+            document.getElementById('game-time').textContent = timeString;
+        }
+
+        // СИСТЕМА АВТОМАТИЧЕСКОЙ ДОБЫЧИ РЕСУРСОВ
+        function updateResources() {
+            const updateStart = Date.now();
+            
+            const now = Date.now();
+            const timeDiff = (now - gameData.lastResourceUpdate) / 1000;
+            
+            if (timeDiff > 0) {
+                const stoneGain = gameData.player.rates.stone * timeDiff;
+                const woodGain = gameData.player.rates.wood * timeDiff;
+                const gemsGain = gameData.player.rates.gems * timeDiff;
+                
+                gameData.player.resources.stone += stoneGain;
+                gameData.player.resources.wood += woodGain;
+                gameData.player.resources.gems += gemsGain;
+                
+                gameData.lastResourceUpdate = now;
+            }
+            
+            updateUI();
+            
+            const updateTime = Date.now() - updateStart;
+            document.getElementById('update-time').textContent = updateTime;
+        }
+
+        // СИСТЕМА ВОССТАНОВЛЕНИЯ ЭНЕРГИИ
+        function updateEnergy() {
+            const now = Date.now();
+            const timeDiff = (now - gameData.player.lastEnergyUpdate) / 1000;
+            
+            if (timeDiff >= 30) {
+                const energyGain = Math.floor(timeDiff / 30);
+                gameData.player.energy = Math.min(gameData.player.maxEnergy, gameData.player.energy + energyGain);
+                gameData.player.lastEnergyUpdate = now - (timeDiff % 30) * 1000;
+            }
+            
+            updateUI();
+        }
+
+        // ОБНОВЛЕНИЕ ИНТЕРФЕЙСА
+        function updateUI() {
+            // Ресурсы
+            document.getElementById('stone-count').textContent = Math.floor(gameData.player.resources.stone);
+            document.getElementById('wood-count').textContent = Math.floor(gameData.player.resources.wood);
+            document.getElementById('gem-count').textContent = gameData.player.resources.gems.toFixed(1);
+            
+            // Энергия
+            document.getElementById('energy').textContent = `${Math.floor(gameData.player.energy)}/${gameData.player.maxEnergy}`;
+            document.getElementById('energy-bar').style.width = `${(gameData.player.energy / gameData.player.maxEnergy) * 100}%`;
+            
+            // Уровень
+            document.getElementById('level').textContent = `${gameData.player.level} (${Math.round((gameData.player.experience / gameData.player.maxExperience) * 100)}%)`;
+            document.getElementById('exp-bar').style.width = `${(gameData.player.experience / gameData.player.maxExperience) * 100}%`;
+            
+            // Характеристики
+            document.getElementById('str').textContent = gameData.player.stats.strength;
+            document.getElementById('agi').textContent = gameData.player.stats.agility;
+            document.getElementById('int').textContent = gameData.player.stats.intelligence;
+            
+            // Снаряжение
+            document.getElementById('preview-weapon').textContent = gameData.player.equipment.weapon.name;
+            document.getElementById('preview-armor').textContent = gameData.player.equipment.armor.name;
+            
+            // Debug-информация
+            updateDebugInfo();
+        }
+
+        // СИСТЕМА СЕКЦИЙ
+        function showSection(sectionId) {
+            // Скрываем все секции
+            document.querySelectorAll('.game-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            // Убираем активный класс со всех кнопок
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Показываем выбранную секцию
+            document.getElementById(sectionId).classList.add('active');
+            
+            // Добавляем активный класс к нажатой кнопке
+            event.target.classList.add('active');
+        }
+
+        // СИСТЕМА СНАРЯЖЕНИЯ
+        let selectedInventoryItem = null;
+
+        function equipItem(slot) {
+            if (selectedInventoryItem !== null) {
+                const item = gameData.player.inventory[selectedInventoryItem];
+                
+                // Сохраняем текущий предмет из слота в инвентарь
+                const currentItem = gameData.player.equipment[slot];
+                if (currentItem) {
+                    gameData.player.inventory.push(currentItem);
+                }
+                
+                // Экипируем новый предмет
+                gameData.player.equipment[slot] = item;
+                
+                // Убираем из инвентаря
+                gameData.player.inventory.splice(selectedInventoryItem, 1);
+                
+                selectedInventoryItem = null;
+                updateUI();
+                showNotification('✅ Предмет экипирован!');
+            } else {
+                showNotification('❌ Выберите предмет из инвентаря!');
+            }
+        }
+
+        function selectInventoryItem(index) {
+            selectedInventoryItem = index;
+            showNotification(`✅ Выбран: ${gameData.player.inventory[index].name}`);
+        }
+
+        // СИСТЕМА УВЕДОМЛЕНИЙ
+        function showNotification(message) {
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: #27ae60;
+                color: white;
+                padding: 15px 20px;
+                border-radius: 10px;
+                z-index: 1000;
+            `;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            setTimeout(() => notification.remove(), 3000);
+        }
+
+        // ИНИЦИАЛИЗАЦИЯ ИГРЫ
+        window.addEventListener('load', function() {
+            // Запускаем системы обновления
+            setInterval(updateResources, 1000);
+            setInterval(updateEnergy, 1000);
+            setInterval(updateDebugInfo, 100);
+            
+            // Восстанавливаем энергию за оффлайн время
+            updateEnergy();
+            
+            showNotification('🎮 Добро пожаловать в Survival Master ULTIMATE!');
+        });
+    </script>
+</body>
+  </html>
